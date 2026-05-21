@@ -8,3 +8,7 @@ class UnprocessableEntityError(Exception):
     @classmethod
     def missing_field(cls, field: str) -> Self:
         return cls(f"Campo obrigatório: {field}")
+
+
+class NotFoundError(Exception):
+    pass
