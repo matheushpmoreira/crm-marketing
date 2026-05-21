@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "crm-marketing"
+version = "0.1.0"
+description = "CRM genérico para uma agência de marketing."
+readme = "README.md"
+requires-python = ">=3.14"
+authors = [{ name = "Matheus Henrique" }]
+dependencies = []
+
+[project.scripts]
+crm = "crm.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 120
