@@ -3,7 +3,8 @@ from __future__ import annotations
 from datetime import date
 from typing import TYPE_CHECKING
 
-from crm.backend.models import Campaign, Client, Review, Opportunity, OpportunityStatus, User
+from crm.backend.exceptions import UnprocessableEntityError
+from crm.backend.models import Campaign, Client, Review, Opportunity, OpportunityStatus, User, UserType
 
 if TYPE_CHECKING:
     from crm.backend.database import Database
@@ -15,10 +16,14 @@ class Server:
     campaigns: dict[str, Campaign]
     opportunities: dict[str, Opportunity]
     reviews: dict[str, Review]
+    _counters: dict[str, int]
 
     def __init__(self, database: Database) -> None:
         self.database = database
         database.load(self)
+
+        self._counters = {}
+        self._sync_counters()
 
     def get_clients(
         self,
@@ -47,8 +52,38 @@ class Server:
     def get_opportunities(self) -> list[Opportunity]:
         pass
 
-    def post_user(self) -> User:
-        pass
+    def post_user(
+        self,
+        name: str,
+        email: str,
+        password: str,
+        user_type: str | UserType,
+    ) -> User:
+        if not name:
+            raise UnprocessableEntityError.missing_field("name")
+        if not email:
+            raise UnprocessableEntityError.missing_field("email")
+        if not password:
+            raise UnprocessableEntityError.missing_field("password")
+        if isinstance(user_type, str) and not user_type:
+            raise UnprocessableEntityError.missing_field("user_type")
+        if name.lower() in password.lower():
+            raise UnprocessableEntityError("A senha não pode conter o nome do usuário")
+
+        if isinstance(user_type, str):
+            user_type = UserType(user_type)
+
+        user = User(
+            id=self._next_id("usr"),
+            name=name,
+            email=email,
+            password=password,
+            type=user_type,
+        )
+
+        self.users[user.id] = user
+        self.database.save(self)
+        return user
 
     def post_client(self) -> Client:
         pass
@@ -79,3 +114,20 @@ class Server:
     @staticmethod
     def _is_overlapping_period(start: date, end: date, other_start: date, other_end: date) -> bool:
         return start <= other_end and other_start <= end
+
+    # Para esse sistema de IDs, me inspirei em como o Minecraft armazena entidades e distribui IDs para novas entidades.
+    def _next_id(self, prefix: str) -> str:
+        self._counters[prefix] += 1
+        return f"{self._counters[prefix]}"
+
+    def _sync_counters(self) -> None:
+        collections = {
+            "usr": self.users,
+            "cli": self.clients,
+            "cam": self.campaigns,
+            "opo": self.opportunities,
+            "ava": self.reviews,
+        }
+
+        for prefix, records in collections.items():
+            self._counters[prefix] = max((int(id) for id in records), default=-1)
