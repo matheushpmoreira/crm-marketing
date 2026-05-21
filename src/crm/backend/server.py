@@ -33,6 +33,7 @@ class Server:
         start_date: date | None = None,
         end_date: date | None = None,
     ) -> list[Client]:
+        """Endpoint para busca de clientes por cidade, faixa de valor, e período disponível. Retorna a lista de todos os clientes quando todos os parâmetros forem nulos."""
         results = list(self.clients.values())
 
         if city is not None:
@@ -57,6 +58,7 @@ class Server:
         start_date: date | None = None,
         end_date: date | None = None,
     ) -> list[Opportunity]:
+        """Endpoint para busca de oportunidades de venda por cidade, faixa de valor, e período disponível. Retorna a lista de todas as oportunidades quando todos os parâmetros forem nulos."""
         results = list(self.opportunities.values())
 
         if city is not None:
