@@ -54,5 +54,5 @@ uv run crm cliente search --min-valor 30000
 [X] Interface gráfica ou terminal: implementado como terminal, em linha de comando.
 [X] Uso de programação orientada a objetos.
 [X] Persistência de dados.
-[ ] Diagrama de classes.
+[X] Diagrama de classes.
 [ ] Código bem organizado: a ser avaliado pelo professor 😬
