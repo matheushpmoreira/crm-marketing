@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from datetime import date
 from enum import StrEnum
 from typing import Any
@@ -36,11 +36,19 @@ class User(Model):
     type: UserType
 
     def to_dict(self) -> dict[str, Any]:
-        pass
+        data = asdict(self)
+        data["type"] = self.type.value
+        return data
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> User:
-        pass
+        return cls(
+            id=data["id"],
+            name=data["name"],
+            email=data["email"],
+            password=data["password"],
+            type=UserType(data["type"]),
+        )
 
 
 @dataclass
@@ -54,11 +62,20 @@ class Client(Model):
     potential_value: float
 
     def to_dict(self) -> dict[str, Any]:
-        pass
+        data = asdict(self)
+        return data
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> Client:
-        pass
+        return cls(
+            id=data["id"],
+            salesman_id=data["salesman_id"],
+            name=data["name"],
+            email=data["email"],
+            phone=data["phone"],
+            city=data["city"],
+            potential_value=float(data["potential_value"]),
+        )
 
 
 @dataclass
@@ -72,11 +89,22 @@ class Campaign(Model):
     budget: float
 
     def to_dict(self) -> dict[str, Any]:
-        pass
+        data = asdict(self)
+        data["start_date"] = self.start_date.isoformat()
+        data["end_date"] = self.end_date.isoformat()
+        return data
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> Campaign:
-        pass
+        return cls(
+            id=data["id"],
+            manager_id=data["manager_id"],
+            title=data["title"],
+            description=data["description"],
+            start_date=date.fromisoformat(data["start_date"]),
+            end_date=date.fromisoformat(data["end_date"]),
+            budget=float(data["budget"]),
+        )
 
 
 @dataclass
@@ -91,11 +119,24 @@ class Opportunity(Model):
     status: OpportunityStatus
 
     def to_dict(self) -> dict[str, Any]:
-        pass
+        data = asdict(self)
+        data["start_date"] = self.start_date.isoformat()
+        data["end_date"] = self.end_date.isoformat()
+        data["status"] = self.status.value
+        return data
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> Opportunity:
-        pass
+        return cls(
+            id=data["id"],
+            salesman_id=data["salesman_id"],
+            client_id=data["client_id"],
+            campaign_id=data["campaign_id"],
+            description=data["description"],
+            start_date=date.fromisoformat(data["start_date"]),
+            end_date=date.fromisoformat(data["end_date"]),
+            status=OpportunityStatus(data["status"]),
+        )
 
 
 @dataclass
@@ -107,8 +148,15 @@ class Review(Model):
     comment: str
 
     def to_dict(self) -> dict[str, Any]:
-        pass
+        data = asdict(self)
+        return data
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> Review:
-        pass
+        return cls(
+            id=data["id"],
+            opportunity_id=data["opportunity_id"],
+            author_id=data["author_id"],
+            score=int(data["score"]),
+            comment=data["comment"],
+        )
